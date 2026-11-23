@@ -70,7 +70,7 @@
   "devDependencies": {
     "@types/hast": "^3.0.5",
     "@typescript/typescript6": "6.0.2",
-    "eslint": "^9.39.5",
+    "eslint": "^10.16.0",
     "eslint-config-next": "^16.5.0",
     "eslint-config-prettier": "^10.1.9",
     "gray-matter": "^4.0.3",
