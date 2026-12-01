@@ -6,6 +6,41 @@ Personal blog and portfolio monorepo (pnpm workspaces). Packages:
 - `cloud` — AWS CDK infrastructure (TypeScript). Scripts in `cloud/package.json`.
 - `back-end/demo` — a demo AWS Lambda (Express) that is bundled by the `cloud` stack and, separately, containerized for AWS Lambda via `back-end/docker-compose.yaml`.
 
+## AWS account access
+
+Oleksii's projects are hosted in AWS account `026090449790` (region `eu-west-1`). <!-- pragma: allowlist secret --> The read-only investigator role and its permission boundary are documented in [gha-aws-oidc](https://github.com/AlexeyPopovUA/gha-aws-oidc#ai-agent-read-only-investigator).
+
+### Cloud and headless agents
+
+Cursor cloud agents and other headless agents assume `arn:aws:iam::026090449790:role/ai-agent-readonly-investigator` with external ID `ai-agent-readonly-investigator` and a session name like `ai-agent-cursor`. The IAM user has no direct permissions; only the assumed role does. Take `AGENT_INVESTIGATOR_AWS_ACCESS_KEY_ID` and `AGENT_INVESTIGATOR_AWS_SECRET_ACCESS_KEY` from env secrets and map them only onto the source profile below. Never copy them onto `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` (or any other generic AWS credential env vars) globally.
+
+`~/.aws/config`:
+
+```ini
+[profile agent-investigator-user]
+region = eu-west-1 # pragma: allowlist secret
+aws_access_key_id = <AGENT_INVESTIGATOR_AWS_ACCESS_KEY_ID>
+aws_secret_access_key = <AGENT_INVESTIGATOR_AWS_SECRET_ACCESS_KEY>
+
+[profile agent-investigator]
+region = eu-west-1 # pragma: allowlist secret
+source_profile = agent-investigator-user
+role_arn = arn:aws:iam::026090449790:role/ai-agent-readonly-investigator
+external_id = ai-agent-readonly-investigator
+role_session_name = ai-agent-cursor
+duration_seconds = 3600
+```
+
+The `pragma: allowlist secret` markers are not AWS configuration. The CLI ignores them. Verify with `aws sts get-caller-identity --profile agent-investigator`.
+
+- Allowed: describing and listing resources, reading S3 object content, Lambda configuration and environment variables, and CloudWatch Logs.
+- Denied, and must not be attempted: secret values (`secretsmanager:GetSecretValue`, SSM parameter values).
+- Never print, log, or commit credentials. Do not write or deploy with this role.
+
+### Agents on the developer's machine
+
+Prefer asking the developer to authenticate locally via the AWS CLI (`aws login` or `aws sso login`, or their existing local profile) instead of using the investigator keys. Ask before running anything that changes resources.
+
 ## Cursor Cloud specific instructions
 
 ### Runtime / toolchain
