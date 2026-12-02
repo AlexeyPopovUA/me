@@ -54,7 +54,7 @@ Prefer asking the developer to authenticate locally via the AWS CLI (`aws login`
 
 ### cloud (AWS CDK)
 - Type-check (the CI gate): `pnpm --filter cloud type-check`.
-- `cdk synth` / `cdk diff` / `deploy` read AWS settings from env vars (see `cloud/cfg/configuration.ts`): `AWS_ACCOUNT`, `AWS_DEPLOYMENT_REGION`, `HOSTED_ZONE_ID`. Without them, `cdk synth` fails with an invalid S3 bucket name (`cdk-hnb659fds-assets--`). With any placeholder account/region it synths fine (Lambda is bundled via esbuild — no Docker required for synth). Actual `deploy` additionally needs real AWS credentials (CI uses OIDC).
+- `cdk synth` / `cdk diff` / `deploy` read AWS settings from env vars (see `cloud/cfg/configuration.ts`): `AWS_ACCOUNT`, `AWS_DEPLOYMENT_REGION`, `HOSTED_ZONE_ID`. Optional `IMAGE_PROXY_ORIGIN_DOMAIN` retargets the images proxy origin (defaults to `dqdoi2i9o4m2u.cloudfront.net` when unset). Without account/region/zone id, `cdk synth` fails with an invalid S3 bucket name (`cdk-hnb659fds-assets--`). With any placeholder account/region it synths fine (Lambda is bundled via esbuild — no Docker required for synth). Actual `deploy` additionally needs real AWS credentials (CI uses OIDC).
 
 ### back-end/demo
 - Type-check with `cd back-end/demo && npx tsc -p tsconfig.json --noEmit`. It is a Lambda, not a local dev server. Its container flow (`back-end/docker-compose.yaml`) needs Docker, which is not installed in this environment.
