@@ -44,7 +44,7 @@ Prefer asking the developer to authenticate locally via the AWS CLI (`aws login`
 ## Cursor Cloud specific instructions
 
 ### Runtime / toolchain
-- Node is pinned to `24.22.3` (latest Node.js 24 Krypton release) and pnpm to `12.23.0` (see `mise.toml` / `.nvmrc` / `package.json#packageManager`). `mise` is not installed here; Node 24 is provided via `nvm` and pnpm via `corepack`. The base image ships a different Node (`/exec-daemon/node`, v22) earlier on `PATH`; a one-time `~/.bashrc` edit prepends the nvm Node 24 bin so interactive agent shells default to Node 24. The startup update script also activates Node 24 + pnpm itself, so it does not rely on that shell config.
+- Node is pinned to `24.23.0` (latest Node.js 24 Krypton release) and pnpm to `12.26.0` (see `mise.toml` / `.nvmrc` / `package.json#packageManager`). `mise` is not installed here; Node 24 is provided via `nvm` and pnpm via `corepack`. The base image ships a different Node (`/exec-daemon/node`, v22) earlier on `PATH`; a one-time `~/.bashrc` edit prepends the nvm Node 24 bin so interactive agent shells default to Node 24. The startup update script also activates Node 24 + pnpm itself, so it does not rely on that shell config.
 - Always run repo commands with pnpm workspace filters, e.g. `pnpm --filter front-end <script>`.
 
 ### front-end (main app)
